@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ExamPrep AI</title>
+<meta name="description" content="Turn notes, book photos and voice recordings into summaries, flashcards and practice exams.">
+<meta name="theme-color" content="#0B6B5D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF3F1;--card:#fff;--ink:#12231F;--mut:#5B6F69;--line:#D5E0DC;--acc:#0B6B5D;--on:#fff;--hl:#FFE45C;--soft:#E1F0EC;--bad:#B3261E;--ok:#16794C;--r:14px;
+--h:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--b:'Figtree','Segoe UI',system-ui,sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1815;--card:#15241F;--ink:#E7F2EE;--mut:#93ABA3;--line:#25382F;--acc:#4FD1B8;--on:#06241E;--soft:#1B3029;--bad:#FF8A80;--ok:#6EE7A8}}
+:root[data-theme="dark"]{--bg:#0E1815;--card:#15241F;--ink:#E7F2EE;--mut:#93ABA3;--line:#25382F;--acc:#4FD1B8;--on:#06241E;--soft:#1B3029;--bad:#FF8A80;--ok:#6EE7A8}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--b)}
+h1,h2,h3{font-family:var(--h);margin:0;line-height:1.15}
+h2{font-size:1.15rem;margin-bottom:12px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{font:800 1.35rem var(--h)}
+.brand b{background:linear-gradient(transparent 55%,var(--hl) 55%);padding:0 3px;color:#12231F}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 80px;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+label.l{display:block;font-weight:600;font-size:.92rem;margin:12px 0 6px}
+label.l:first-of-type{margin-top:0}
+input[type=text],input[type=password],input[type=date],select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{resize:vertical;min-height:150px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--line);background:var(--soft);border-radius:99px;padding:4px 12px;font-size:.85rem}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:600;background:var(--acc);color:var(--on)}
+.btn.g{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.s{padding:6px 11px;font-size:.85rem}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.big{width:100%;padding:15px;font-size:1.05rem;font-family:var(--h)}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1.5px solid var(--line);margin-bottom:14px;scrollbar-width:none}
+.tab{border:0;background:none;padding:10px 12px;white-space:nowrap;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1.5px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--hl);box-shadow:0 3px 0 -1px var(--acc) inset}
+.drop{display:grid;place-items:center;gap:6px;text-align:center;border:2px dashed var(--line);border-radius:12px;padding:26px 12px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.prev{position:relative}
+.prev img{width:100%;max-height:340px;object-fit:contain;border-radius:12px;background:var(--bg)}
+.timer{font:700 2.4rem var(--h);font-variant-numeric:tabular-nums;text-align:center}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bad);margin-right:8px;animation:p 1s infinite}
+.paused .dot{animation:none;background:var(--mut)}
+@keyframes p{50%{opacity:.25}}
+.pill{display:flex;gap:8px;align-items:center;background:var(--soft);border-radius:10px;padding:9px 12px;font-size:.88rem;margin-top:10px}
+audio{width:100%;margin-top:10px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-weight:600}
+.seg button[aria-pressed=true]{border-color:var(--acc);background:var(--soft)}
+.grid2{display:grid;gap:12px}
+@media(min-width:560px){.grid2{grid-template-columns:1fr 1fr}}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--mut);font-size:.9rem;margin-top:6px}
+.badge{font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--hl);color:#12231F}
+.sec-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+ul.pts{margin:0;padding-left:20px;display:grid;gap:8px}
+.fml{font-family:ui-monospace,Menlo,monospace;background:var(--soft);border-left:4px solid var(--acc);padding:8px 12px;border-radius:8px;margin:6px 0;overflow-x:auto}
+.con{padding:12px 0;border-top:1px solid var(--line)}
+.con:first-of-type{border-top:0}
+.con strong{font-family:var(--h)}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.ans{margin-top:10px;padding:10px 12px;background:var(--soft);border-radius:8px}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.fc{perspective:900px;height:150px;border:0;background:none;padding:0}
+.fc i{display:block;position:relative;height:100%;transition:transform .45s;transform-style:preserve-3d;font-style:normal}
+.fc.f i{transform:rotateY(180deg)}
+.fc span{position:absolute;inset:0;backface-visibility:hidden;display:grid;place-items:center;text-align:center;padding:12px;border-radius:12px;border:1.5px solid var(--line);overflow:auto;font-size:.92rem}
+.fc .a{background:var(--card);font:700 1.05rem var(--h)}
+.fc .z{background:var(--acc);color:var(--on);transform:rotateY(180deg)}
+.opt{display:block;width:100%;text-align:left;margin-bottom:8px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:12px}
+.bar div{height:100%;background:var(--acc);transition:width .3s}
+.score{font:800 3rem var(--h);color:var(--acc)}
+.note{font-size:.82rem;color:var(--mut);margin-top:10px}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30}
+#arc{position:fixed;top:0;bottom:0;right:0;width:min(400px,100%);background:var(--bg);z-index:40;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(100%);transition:transform .25s;border-left:1px solid var(--line)}
+#arc.open{transform:none}
+#alist{overflow-y:auto;flex:1;margin-top:12px}
+.day{font:700 .9rem var(--h);color:var(--mut);margin:16px 0 6px}
+.les{display:flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px}
+.les.on{border-color:var(--acc)}
+.les .t{flex:1;text-align:left;border:0;background:none;padding:4px 0;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.les input{flex:1;min-width:0;padding:6px 8px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:60;font-size:.9rem;max-width:90%}
+
+#iab{position:fixed;inset:0;z-index:100;background:rgba(8,16,13,.72);display:grid;place-items:center;padding:16px}
+#iab .box{background:var(--card);border-radius:18px;max-width:420px;width:100%;padding:22px;border:1px solid var(--line)}
+#iab h2{font-size:1.3rem;margin-bottom:8px}
+#iab p{margin:0 0 10px}
+#iab .btn{width:100%;margin-top:8px;padding:13px}
+#iab .lnk{background:none;border:0;color:var(--mut);text-decoration:underline;width:100%;margin-top:10px;padding:6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">ExamPrep <b>AI</b></div>
+  <div class="row"><button class="btn s" id="saveAll">Save</button><button class="btn g s" id="openArc" aria-controls="arc">Saved lessons <span id="acount">0</span></button></div>
+</header>
+
+<main class="wrap">
+  <div id="nojs" class="card" style="border-color:var(--bad)"><strong>This page needs JavaScript.</strong> You are probably in a file preview. Open the file in Chrome or Safari, or host it on https.</div>
+  <section class="card" aria-label="Lesson details">
+    <h2>Lesson</h2>
+    <label class="l" for="title">Lesson title</label>
+    <input type="text" id="title" maxlength="80" placeholder="e.g. Anatomy – Heart" autocomplete="off">
+    <div class="chips" id="sug"></div>
+    <label class="l" for="date">Study date</label>
+    <input type="date" id="date">
+  </section>
+
+  <section class="card" aria-label="Study material">
+    <h2>Material</h2>
+    <div class="tabs" role="tablist" id="modes">
+      <button class="tab" role="tab" data-m="text">Text</button>
+      <button class="tab" role="tab" data-m="photo">Photo / Camera</button>
+      <button class="tab" role="tab" data-m="voice">Voice</button>
+    </div>
+    <div class="pill" id="mediaNote" hidden style="margin:0 0 12px"></div>
+    <div id="p-text">
+      <textarea id="txt" aria-label="Study text" placeholder="Paste lecture notes, an article, or raw study text…"></textarea>
+      <div class="row" style="justify-content:space-between;margin-top:6px"><span class="note" id="cnt">0 characters</span><button class="btn g s" id="demoTxt">Insert sample text</button></div>
+    </div>
+    <div id="p-photo" hidden>
+      <div id="camLive" hidden><video id="vid" playsinline muted autoplay style="width:100%;max-height:360px;border-radius:12px;background:#000"></video><div class="row" style="margin-top:10px"><button class="btn" id="snap" type="button">Capture</button><button class="btn g" id="camX" type="button">Cancel</button></div></div>
+      <div id="photoEmpty" class="drop">
+        <div>Photograph a book page, notebook, or whiteboard</div>
+        <div class="row" style="justify-content:center">
+          <button class="btn" id="camBtn">Take photo</button>
+          <button class="btn g" id="upBtn">Upload image</button>
+        </div>
+      </div>
+      <div id="photoPrev" class="prev" hidden>
+        <img id="pimg" alt="Selected study page preview">
+        <div class="row" style="margin-top:10px"><button class="btn g s" id="retake">Retake</button><button class="btn g s" id="rmPhoto">Remove</button><span class="note" id="pname"></span></div>
+      </div>
+      <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+      <input type="file" id="fImg" accept="image/*" hidden>
+    </div>
+    <div id="p-voice" hidden>
+      <div id="recBox">
+        <div class="timer" id="timer" aria-live="off">00:00</div>
+        <div class="row" style="justify-content:center;margin-top:8px" id="recCtl"></div>
+      </div>
+      <audio id="aud" controls hidden></audio>
+      <div class="row" style="margin-top:10px"><button class="btn g s" id="devRec">Use device recorder</button><button class="btn g s" id="upAud">Upload audio file</button><button class="btn g s" id="rmAud" hidden>Remove recording</button></div>
+      <input type="file" id="fAud" accept="audio/*" hidden><input type="file" id="fRec" accept="audio/*" capture hidden>
+      <div class="pill" id="vstat">Your voice recording will be transcribed and analyzed into study notes. Up to about 3 minutes.</div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Output settings">
+    <h2>Output</h2>
+    <div class="grid2">
+      <div><label class="l" for="lang">Language</label>
+        <select id="lang"><option value="uz">O‘zbekcha</option><option value="en" selected>English</option><option value="tr">Türkçe</option><option value="ru">Русский</option></select></div>
+      <div><span class="l" style="display:block;font-weight:600;font-size:.92rem;margin-bottom:6px">Depth</span>
+        <div class="seg" id="depth"><button data-d="quick">Quick</button><button data-d="standard" aria-pressed="true">Standard</button><button data-d="deep">Deep</button></div></div>
+    </div>
+    <button class="btn big" id="go" style="margin-top:16px">Generate &amp; Save Lesson</button>
+    <div class="note">Your text, photos and recordings are sent to our server and processed by Google Gemini to build the study pack.</div>
+  </section>
+
+  <section id="out" hidden aria-label="Study pack"></section>
+</main>
+
+<div id="iab" role="dialog" aria-modal="true" aria-labelledby="iabT" hidden>
+  <div class="box">
+    <h2 id="iabT">Brauzerda oching</h2>
+    <p>Ilova to‘liq va xatosiz ishlashi uchun uni <strong>Chrome, Safari yoki Samsung Internet</strong> brauzerida oching.</p>
+    <p class="note" id="iabHow"></p>
+    <button class="btn" id="iabChrome" type="button" hidden>Chrome’da ochish</button>
+    <button class="btn g" id="iabCopy" type="button">Linkni nusxalash (Copy link)</button>
+    <button class="lnk" id="iabGo" type="button">Baribir shu yerda davom etish</button>
+    <p class="note" style="margin-top:12px">Open this page in Chrome, Safari or Samsung Internet for the camera, microphone and saving to work.</p>
+  </div>
+</div>
+<div id="scrim" hidden></div>
+<aside id="arc" aria-label="Saved lessons" aria-hidden="true">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">Saved lessons</h2><button class="btn g s" id="closeArc">Close</button></div>
+  <input type="text" id="srch" placeholder="Search by title or date" style="margin-top:12px" aria-label="Search lessons">
+  <div class="row" style="margin-top:10px"><button class="btn g s" id="rst">Open saved file</button></div><input type="file" id="fRst" accept=".txt,.json,text/plain,application/json" hidden>
+  <div id="alist"></div>
+</aside>
+<div id="toast" role="status" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='examprep.lessons.v1';
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=s=>pad(Math.floor(s/60))+':'+pad(Math.floor(s%60));
+const dayLabel=d=>d===ago(0)?'Today':d===ago(1)?'Yesterday':new Date(d+'T00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const TYPE={text:'Text',photo:'Photo',voice:'Voice'};
+const WHAT={en:t=>`What is ${t}?`,uz:t=>`${t} nima?`,tr:t=>`${t} nedir?`,ru:t=>`Что такое ${t}?`};
+const SUG=['Anatomy – Heart','Macroeconomics Ch. 4','Türk Tarihi','Organic Chemistry'];
+
+/* ---------- Server API (/api/generate) ---------- */
+const API='/api/generate';
+const MAXRAW=3.2e6; // keeps requests under Vercel's ~4.5 MB body limit
+const b64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(blob)});
+async function call(payload){
+  let res;
+  try{res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})}
+  catch(e){throw new Error('Could not reach the server. Check your internet connection and try again.')}
+  let d={};try{d=await res.json()}catch(_){}
+  if(!res.ok){
+    if(res.status===429){const w=Number(res.headers.get('Retry-After'))||0;throw new Error((d.error||'Too many requests.')+(w?' Try again in '+w+' seconds.':''))}
+    if(res.status===413)throw new Error('The file is too large. Use a smaller photo or a shorter recording.');
+    throw new Error(d.error||'Server error ('+res.status+'). Please try again.');
+  }
+  return d;
+}
+async function toWav(blob){
+  const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();let dec;
+  try{dec=await ctx.decodeAudioData(await blob.arrayBuffer())}finally{try{ctx.close()}catch(_){}}
+  if(dec.duration>195)throw new Error('TOO_LONG');
+  const rate=dec.duration<=95?16000:dec.duration<=135?11025:8000;
+  const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,off=new OC(1,Math.max(1,Math.ceil(dec.duration*rate)),rate);
+  const sr=off.createBufferSource();sr.buffer=dec;sr.connect(off.destination);sr.start();
+  const x=(await off.startRendering()).getChannelData(0),v=new DataView(new ArrayBuffer(44+x.length*2));
+  const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+x.length*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,x.length*2,true);
+  for(let i=0;i<x.length;i++){const q=Math.max(-1,Math.min(1,x[i]));v.setInt16(44+i*2,q<0?q*32768:q*32767,true)}
+  return new Blob([v],{type:'audio/wav'});
+}
+async function prepAudio(src){
+  const mime=(src.type||'').split(';')[0].replace(/^video\//,'audio/');
+  if(/^audio\/(wav|x-wav|mpeg|mp3|aiff|x-aiff|aac|ogg|flac|x-flac)$/.test(mime)){
+    if(src.size>MAXRAW)throw new Error('This audio file is too large (max about 3 MB). Use a shorter recording.');
+    return{mime,data:await b64(src)};
+  }
+  let w;
+  try{w=await toWav(src)}catch(e){
+    if(e&&e.message==='TOO_LONG')throw new Error('The recording is too long. Keep it under about 3 minutes, or record in parts.');
+    throw new Error('This audio format can’t be read in this browser. Upload an mp3 or wav file.');
+  }
+  return{mime:'audio/wav',data:await b64(w)};
+}
+const AI={
+  async ocr(url){
+    const mime=(String(url).match(/^data:([^;,]+)/)||[])[1]||'image/jpeg',data=String(url).split(',')[1]||'';
+    if(data.length>4.2e6)throw new Error('The photo is too large. Try a smaller image.');
+    return (await call({kind:'ocr',mime,data})).text;
+  },
+  async transcribe(blob){const a=await prepAudio(blob);return (await call({kind:'transcribe',mime:a.mime,data:a.data})).text},
+  async generate({text,lang,depth}){
+    const p=(await call({kind:'generate',text,lang,depth})).pack;
+    if(!p||!Array.isArray(p.summary)||!Array.isArray(p.concepts))throw new Error('The server sent an unexpected answer. Please try again.');
+    return p;
+  }
+};
+function gen(text,lang,depth){
+  const n={quick:3,standard:5,deep:8}[depth]||5;
+  const ss=(text.replace(/\s+/g,' ').match(/[^.!?]+[.!?]*/g)||[]).map(s=>s.trim()).filter(s=>s.length>15);
+  const use=ss.slice(0,n);
+  const items=use.map(s=>{
+    const m=s.match(/^(.{3,45}?)(?:\s+(?:is|are|means|refers to|bu|—|-)\s+|:\s+)/i);
+    const term=(m?m[1]:s.split(' ').slice(0,3).join(' ')).replace(/[.,;:]+$/,'');
+    return{term,def:s};
+  });
+  return{
+    summary:use,
+    formulas:ss.filter(s=>/ = |→/.test(s)).slice(0,6),
+    concepts:items,
+    questions:items.map(i=>({q:(WHAT[lang]||WHAT.en)(i.term),a:i.def})),
+    cards:items.map(i=>({f:i.term,b:i.def}))
+  };
+}
+
+/* ---------- storage ---------- */
+const SAMPLES=[
+ ['Anatomy – Heart',0,'text','en','The heart is a muscular organ that pumps blood through the body. The right atrium receives deoxygenated blood from the vena cava. The left ventricle pumps oxygenated blood into the aorta. Cardiac output = heart rate × stroke volume. The sinoatrial node is the natural pacemaker of the heart. Heart valves prevent blood from flowing backward.'],
+ ['Macroeconomics Ch. 4',0,'photo','en','Inflation is a sustained rise in the general price level of an economy. GDP = C + I + G + (X − M). Fiscal policy is the use of government spending and taxation to influence the economy. Monetary policy means central bank control of money supply and interest rates. Unemployment rate = unemployed ÷ labor force × 100. The multiplier effect shows how spending changes amplify total output.'],
+ ['Türk Tarihi',1,'voice','tr','Malazgirt Savaşı 1071 yılında Sultan Alparslan ile Bizans arasında yapılmıştır. Kurtuluş Savaşı 1919 yılında Samsun’a çıkışla başlamıştır. Lozan Antlaşması 1923 yılında imzalanmıştır. Cumhuriyet 29 Ekim 1923 tarihinde ilan edilmiştir. Misak-ı Milli Türkiye’nin sınırlarını belirleyen karardır.'],
+ ['Organic Chemistry – Alkanes',2,'text','en','Alkanes are saturated hydrocarbons with only single bonds. Methane is the simplest alkane with the formula CH4. General formula: CnH2n+2. Combustion is the reaction of an alkane with oxygen that releases energy. Isomers are compounds with the same formula but different structures.'],
+ ['Fotosintez – Biologiya',4,'voice','uz','Fotosintez bu o‘simliklarning yorug‘lik energiyasini kimyoviy energiyaga aylantirish jarayonidir. Xlorofill bu barg hujayralaridagi yashil pigmentdir. Fotosintez tenglamasi: 6CO2 + 6H2O → C6H12O6 + 6O2. Xloroplastlar bu fotosintez sodir bo‘ladigan organellalardir. Kislorod fotosintezning yon mahsulotidir.']
+].map((s,i)=>({id:'s'+i,title:s[0],date:ago(s[1]),type:s[2],lang:s[3],depth:'standard',created:Date.now()-i*1000,pack:gen(s[4],s[3],'standard')}));
+function load(){try{const r=localStorage.getItem(KEY);if(r){const a=JSON.parse(r);if(Array.isArray(a))return a}}catch(e){}return SAMPLES}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S.lessons))}catch(e){toast('Could not save to browser storage.')}}
+
+/* ---------- state ---------- */
+const S={lessons:load(),cur:null,mode:'text',photo:null,audio:null,tab:'sum',depth:'standard',q:'',ren:null,del:null,sim:null,rec:'idle',busy:false};
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,Math.max(2800,m.length*70))}
+function saveFile(name,data){
+  try{const u=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Saved to your device')}
+  catch(e){toast('Could not save. Use Copy instead.')}
+}
+function lessonText(l){const p=l.pack;return [l.title,dayLabel(l.date)+' · '+TYPE[l.type],'','SUMMARY',p.summary.map(s=>'• '+s).join('\n'),'','FORMULAS',p.formulas.join('\n')||'-','','KEY CONCEPTS',p.concepts.map(c=>c.term+': '+c.def).join('\n'),'','EXAM QUESTIONS',p.questions.map((q,i)=>(i+1)+'. '+q.q+'\n   Answer: '+q.a).join('\n'),'','FLASHCARDS',p.cards.map(c=>c.f+' — '+c.b).join('\n')].join('\n')}
+function allText(){const ls=[...S.lessons].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);return ls.map(lessonText).join('\n\n==============================\n\n')+'\n\n(Keep the last line if you want to open this file in ExamPrep AI again.)\n#EXAMPREP-DATA#'+JSON.stringify(S.lessons)}
+async function copy(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}toast('Copied')}
+
+/* ---------- setup form ---------- */
+function drawSug(){const el=$('#sug');el.innerHTML=$('#title').value.trim()?'':SUG.map(s=>`<button class="chip" type="button" data-s="${esc(s)}">${esc(s)}</button>`).join('')}
+$('#sug').onclick=e=>{const b=e.target.closest('[data-s]');if(b){$('#title').value=b.dataset.s;drawSug()}};
+$('#title').oninput=drawSug;
+$('#date').value=ago(0);
+$('#txt').oninput=()=>$('#cnt').textContent=$('#txt').value.length+' characters';
+$('#demoTxt').onclick=()=>{$('#txt').value=SAMPLES[0].pack.summary.join(' ')+' '+SAMPLES[0].pack.formulas.join(' ');$('#txt').dispatchEvent(new Event('input'))};
+function setMode(m){if(m!=='photo'&&camStream)closeCam();S.mode=m;$$('#modes .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));['text','photo','voice'].forEach(x=>$('#p-'+x).hidden=x!==m);
+  const nb=(m==='photo'&&blocked('camera'))?'This viewer blocks the live camera. Take photo opens your camera app or photo picker instead. For the live camera, open this file in Chrome or Safari.':(m==='voice'&&blocked('microphone'))?'This viewer blocks the microphone. Use the device recorder or upload an audio file. For live recording, open this file in Chrome or Safari.':'';
+  $('#mediaNote').textContent=nb;$('#mediaNote').hidden=!nb}
+$('#modes').onclick=e=>{const b=e.target.closest('.tab');if(b)setMode(b.dataset.m)};
+$('#depth').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;S.depth=b.dataset.d;$$('#depth button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+
+/* photo */
+function setPhoto(f){if(!f)return;if(!f.type.startsWith('image/')){toast('Choose an image file.');return}
+  const r=new FileReader();r.onload=()=>shrink(r.result,u=>{S.photo={url:u,name:f.name||'photo'};drawPhoto()});r.onerror=()=>toast('Could not read that image.');r.readAsDataURL(f)}
+function drawPhoto(){const p=S.photo;$('#photoEmpty').hidden=!!p;$('#photoPrev').hidden=!p;if(p){$('#pimg').src=p.url;$('#pname').textContent=p.name}}
+function blocked(f){try{const pp=document.permissionsPolicy||document.featurePolicy;return !!(pp&&pp.allowsFeature&&!pp.allowsFeature(f))}catch(e){return false}}
+let camStream=null;
+async function openCam(){
+  if(blocked('camera')||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('This viewer blocks the live camera. Opening your camera app or photo picker…');$('#fCam').value='';$('#fCam').click();return}
+  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}
+  catch(e){toast('Camera is blocked or missing. Opening your photo picker…');$('#fCam').value='';$('#fCam').click();return}
+  const v=$('#vid');v.srcObject=camStream;try{await v.play()}catch(_){}
+  $('#camLive').hidden=false;$('#photoEmpty').hidden=true;$('#photoPrev').hidden=true;
+}
+function closeCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}$('#vid').srcObject=null;$('#camLive').hidden=true;drawPhoto()}
+$('#snap').onclick=()=>{const v=$('#vid');if(!v.videoWidth){toast('Camera is not ready yet. Try again.');return}
+  const k=Math.min(1,1600/v.videoWidth),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);S.photo={url:c.toDataURL('image/jpeg',.85),name:'camera-photo.jpg'};closeCam()};
+$('#camX').onclick=closeCam;
+$('#camBtn').onclick=$('#retake').onclick=openCam;
+function shrink(url,cb){const im=new Image();im.onload=()=>{try{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.85))}catch(e){cb(url)}};im.onerror=()=>cb(url);im.src=url}
+$('#upBtn').onclick=()=>{$('#fImg').value='';$('#fImg').click()};
+$('#fCam').onchange=e=>setPhoto(e.target.files[0]);$('#fImg').onchange=e=>setPhoto(e.target.files[0]);
+$('#rmPhoto').onclick=()=>{S.photo=null;drawPhoto()};
+
+/* voice */
+let rec,chunks=[],stream,tick,secs=0;
+function drawRec(){
+  const c=$('#recCtl'),st=S.rec;
+  $('#recBox').classList.toggle('paused',st==='pause');
+  c.innerHTML=st==='idle'?'<button class="btn" id="rStart">Start recording</button>':
+    `<button class="btn g" id="rPause">${st==='rec'?'Pause':'Resume'}</button><button class="btn" id="rStop">Stop &amp; save</button>`;
+  $('#timer').innerHTML=(st==='rec'?'<span class="dot"></span>':'')+fmt(secs);
+  $('#vstat').textContent=st==='rec'?'Recording… it will be analyzed into study notes.':st==='pause'?'Paused. Resume or stop to keep the recording.':S.audio?'Ready. This recording will be transcribed and analyzed into study notes.':'Your voice recording will be transcribed and analyzed into study notes.';
+}
+$('#recCtl').onclick=async e=>{
+  const id=e.target.id;
+  if(id==='rStart'){
+    if(blocked('microphone')||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){toast('Live recording is not available here. Opening the device recorder…');$('#fRec').value='';$('#fRec').click();return}
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(_){toast('Microphone is blocked. Opening the device recorder instead. For live recording, allow the microphone in your browser.');$('#fRec').value='';$('#fRec').click();return}
+    let mt='';try{mt=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t))||''}catch(_){}
+    try{rec=mt?new MediaRecorder(stream,{mimeType:mt}):new MediaRecorder(stream)}catch(_){stream.getTracks().forEach(t=>t.stop());toast('Recording failed to start. Use the device recorder or upload a file.');return}
+    chunks=[];secs=0;
+    rec.ondataavailable=ev=>ev.data.size&&chunks.push(ev.data);
+    rec.onstop=()=>{clearInterval(tick);stream.getTracks().forEach(t=>t.stop());setAudio(new Blob(chunks,{type:rec.mimeType||'audio/webm'}),'Recording '+fmt(secs));S.rec='idle';drawRec()};
+    rec.start();S.rec='rec';tick=setInterval(()=>{if(S.rec==='rec'){secs+=.25;$('#timer').innerHTML='<span class="dot"></span>'+fmt(secs);if(secs>=180){rec.stop();toast('Recording stopped at 3 minutes.')}}},250);drawRec();
+  }else if(id==='rPause'){if(S.rec==='rec'){rec.pause();S.rec='pause'}else{rec.resume();S.rec='rec'}drawRec()}
+  else if(id==='rStop'){rec.stop()}
+};
+function setAudio(blob,name){if(S.audio)URL.revokeObjectURL(S.audio.url);S.audio={blob,name,url:URL.createObjectURL(blob)};const a=$('#aud');a.src=S.audio.url;a.hidden=false;$('#rmAud').hidden=false;drawRec()}
+$('#upAud').onclick=()=>{$('#fAud').value='';$('#fAud').click()};
+$('#fAud').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.type&&!/^(audio|video)\//.test(f.type)){toast('Choose an audio file.');return}setAudio(f,f.name||'Recording')};
+$('#devRec').onclick=()=>{$('#fRec').value='';$('#fRec').click()};
+$('#fRec').onchange=e=>$('#fAud').onchange(e);
+$('#rmAud').onclick=()=>{if(S.audio)URL.revokeObjectURL(S.audio.url);S.audio=null;secs=0;$('#aud').hidden=true;$('#aud').removeAttribute('src');$('#rmAud').hidden=true;drawRec()};
+
+/* ---------- generate ---------- */
+$('#go').onclick=async()=>{
+  if(S.busy||S.rec!=='idle'&&S.mode==='voice'&&S.rec){if(S.rec!=='idle'){toast('Stop the recording first.');return}}
+  if(S.busy)return;
+  const lang=$('#lang').value,m=S.mode;let text='';
+  if(m==='text'){text=$('#txt').value.trim();if(text.length<30){toast('Paste at least a few sentences of study text.');return}}
+  if(m==='photo'&&!S.photo){toast('Add a photo of your notes first.');return}
+  if(m==='voice'&&!S.audio){toast('Record or upload audio first.');return}
+  S.busy=true;const b=$('#go');b.disabled=true;
+  try{
+    if(m==='photo'){b.textContent='Reading photo…';text=await AI.ocr(S.photo.url)}
+    if(m==='voice'){b.textContent='Transcribing audio…';text=await AI.transcribe(S.audio.blob)}
+    b.textContent='Building study pack…';
+    const pack=await AI.generate({text,lang,depth:S.depth});
+    let title=$('#title').value.trim();
+    if(!title)title=m==='text'?text.split(/\s+/).slice(0,4).join(' ').replace(/[.,;:]+$/,''):(m==='photo'?'Photo notes':'Voice notes');
+    const les={id:'l'+Date.now(),title,date:$('#date').value||ago(0),type:m,lang,depth:S.depth,created:Date.now(),pack};
+    S.lessons.unshift(les);save();openLesson(les.id);drawArc();toast('Lesson saved');
+  }catch(e){toast(e&&e.message?e.message:'Something went wrong. Try again.')}
+  S.busy=false;b.disabled=false;b.textContent='Generate & Save Lesson';
+};
+
+/* ---------- study pack ---------- */
+function openLesson(id){const l=S.lessons.find(x=>x.id===id);if(!l)return;S.cur=l;S.tab='sum';S.sim=null;drawOut();closeArc();$('#out').scrollIntoView({behavior:'smooth'})}
+function drawOut(){
+  const l=S.cur,o=$('#out');if(!l){o.hidden=true;return}
+  o.hidden=false;
+  const tabs=[['sum','Summary & Formulas'],['con','Key Concepts'],['qs','Exam Questions'],['fc','Flashcards & Exam Sim']];
+  o.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h1 style="font-size:1.5rem">${esc(l.title)}</h1><div class="meta"><span class="badge">${TYPE[l.type]}</span><span>${esc(dayLabel(l.date))}</span><span>${l.depth}</span></div></div><button class="btn g s" id="newL">New / Clear</button></div><hr style="margin:14px 0">
+  <div class="tabs" role="tablist">${tabs.map(t=>`<button class="tab" role="tab" data-t="${t[0]}" aria-selected="${S.tab===t[0]}">${t[1]}</button>`).join('')}</div><div id="panel">${panel()}</div></div>`;
+}
+const copyBtn=k=>`<button class="btn g s" data-copy="${k}">Copy</button>`;
+function panel(){
+  const p=S.cur.pack;
+  if(S.tab==='sum')return `<div class="sec-h"><h2>Key takeaways</h2>${copyBtn('sum')}</div><ul class="pts">${p.summary.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
+   <div class="sec-h" style="margin-top:20px"><h2>Formulas</h2>${p.formulas.length?copyBtn('fml'):''}</div>${p.formulas.length?p.formulas.map(f=>`<div class="fml">${esc(f)}</div>`).join(''):'<p class="note">No formulas found in this material.</p>'}`;
+  if(S.tab==='con')return `<div class="sec-h"><h2>Key concepts</h2>${copyBtn('con')}</div>${p.concepts.map(c=>`<div class="con"><strong>${esc(c.term)}</strong><div>${esc(c.def)}</div></div>`).join('')}`;
+  if(S.tab==='qs')return `<div class="sec-h"><h2>Practice questions</h2>${copyBtn('qs')}</div>${p.questions.map((q,i)=>`<div class="q"><strong>${i+1}. ${esc(q.q)}</strong><div><button class="btn g s" style="margin-top:8px" data-ans="${i}" aria-expanded="false">Show Answer</button></div><div class="ans" id="ans${i}" hidden>${esc(q.a)}</div></div>`).join('')}`;
+  return `<div class="sec-h"><h2>Flashcards</h2>${copyBtn('fc')}</div><p class="note" style="margin:0 0 10px">Tap a card to flip it.</p><div class="cards">${p.cards.map((c,i)=>`<button class="fc" data-flip aria-label="Flashcard ${i+1}"><i><span class="a">${esc(c.f)}</span><span class="z">${esc(c.b)}</span></i></button>`).join('')}</div><hr><h2>Exam simulation</h2><div id="sim">${simHtml()}</div>`;
+}
+function optsFor(i){const qs=S.cur.pack.questions;return shuffle([qs[i].a,...shuffle(qs.filter((_,k)=>k!==i).map(x=>x.a)).slice(0,3)])}
+function simHtml(){
+  const qs=S.cur.pack.questions,s=S.sim;
+  if(!s)return qs.length<2?'<p class="note">This lesson needs at least 2 questions for a simulation.</p>':`<p>Answer ${qs.length} multiple-choice questions and get a score at the end.</p><button class="btn" data-sim="start">Start exam</button>`;
+  if(s.i>=qs.length){const pc=Math.round(s.score/qs.length*100);return `<div class="score">${s.score} / ${qs.length}</div><p><strong>${pc}%</strong> ${pc>=80?'Excellent. You’re exam-ready.':pc>=50?'Good start. Review the missed topics.':'Keep going. Revisit the flashcards and try again.'}</p>${s.wrong.length?`<h3 style="margin:14px 0 8px">Review</h3>${s.wrong.map(i=>`<div class="q"><strong>${esc(qs[i].q)}</strong><div class="ans">${esc(qs[i].a)}</div></div>`).join('')}`:''}<button class="btn" data-sim="start">Try again</button>`}
+  const q=qs[s.i];
+  return `<div class="bar"><div style="width:${s.i/qs.length*100}%"></div></div><p class="note" style="margin:0 0 6px">Question ${s.i+1} of ${qs.length}</p><h3 style="margin-bottom:12px">${esc(q.q)}</h3>${s.opts.map((o,k)=>`<button class="opt ${s.pick==null?'':o===q.a?'ok':k===s.pick?'no':''}" data-opt="${k}" ${s.pick!=null?'disabled':''}>${esc(o)}</button>`).join('')}${s.pick!=null?`<button class="btn" data-sim="next">${s.i+1<qs.length?'Next question':'See score'}</button>`:''}`;
+}
+function textFor(k){const p=S.cur.pack;
+  return {sum:p.summary.map(s=>'• '+s).join('\n'),fml:p.formulas.join('\n'),con:p.concepts.map(c=>c.term+': '+c.def).join('\n\n'),qs:p.questions.map((q,i)=>`${i+1}. ${q.q}\n   ${q.a}`).join('\n\n'),fc:p.cards.map(c=>c.f+' — '+c.b).join('\n')}[k]}
+$('#out').onclick=e=>{
+  const t=e.target,g=s=>t.closest(s);
+  if(g('#newL')){S.cur=null;S.sim=null;$('#title').value='';$('#txt').value='';$('#txt').dispatchEvent(new Event('input'));S.photo=null;drawPhoto();$('#rmAud').click();$('#date').value=ago(0);drawSug();drawOut();scrollTo({top:0,behavior:'smooth'});return}
+  if(g('[data-t]')){S.tab=g('[data-t]').dataset.t;drawOut();return}
+  if(g('[data-copy]')){copy(textFor(g('[data-copy]').dataset.copy));return}
+  if(g('[data-ans]')){const b=g('[data-ans]'),a=$('#ans'+b.dataset.ans),h=a.hidden;a.hidden=!h;b.textContent=h?'Hide Answer':'Show Answer';b.setAttribute('aria-expanded',h);return}
+  if(g('[data-flip]')){g('[data-flip]').classList.toggle('f');return}
+  const sim=g('[data-sim]');
+  if(sim){if(sim.dataset.sim==='start')S.sim={i:0,score:0,pick:null,wrong:[],opts:optsFor(0)};else{S.sim.i++;S.sim.pick=null;if(S.sim.i<S.cur.pack.questions.length)S.sim.opts=optsFor(S.sim.i)}$('#sim').innerHTML=simHtml();return}
+  const op=g('[data-opt]');
+  if(op&&S.sim&&S.sim.pick==null){const s=S.sim,k=+op.dataset.opt;s.pick=k;if(s.opts[k]===S.cur.pack.questions[s.i].a)s.score++;else s.wrong.push(s.i);$('#sim').innerHTML=simHtml()}
+};
+
+/* ---------- archive ---------- */
+function drawArc(){
+  $('#acount').textContent=S.lessons.length;
+  const q=S.q.toLowerCase();
+  const list=S.lessons.filter(l=>!q||l.title.toLowerCase().includes(q)||dayLabel(l.date).toLowerCase().includes(q)||l.date.includes(q)).sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
+  if(!list.length){$('#alist').innerHTML=`<p class="note">${S.lessons.length?'No lessons match your search.':'No saved lessons yet. Generate your first one.'}</p>`;return}
+  let html='',last='';
+  list.forEach(l=>{
+    if(l.date!==last){html+=`<div class="day">${esc(dayLabel(l.date))}</div>`;last=l.date}
+    html+=`<div class="les ${S.cur&&S.cur.id===l.id?'on':''}">${S.ren===l.id?`<input type="text" id="rn" value="${esc(l.title)}" maxlength="80" aria-label="Lesson title"><button class="btn s" data-a="rsave" data-id="${l.id}">Save</button><button class="btn g s" data-a="rcancel">Cancel</button>`:
+    `<button class="t" data-a="open" data-id="${l.id}">${esc(l.title)}</button><span class="badge">${TYPE[l.type]}</span><button class="btn g s" data-a="ren" data-id="${l.id}" aria-label="Rename ${esc(l.title)}">Rename</button><button class="btn g s" data-a="del" data-id="${l.id}" ${S.del===l.id?'style="color:var(--bad);border-color:var(--bad)"':''}>${S.del===l.id?'Confirm':'Delete'}</button>`}</div>`;
+  });
+  $('#alist').innerHTML=html;
+  const rn=$('#rn');if(rn){rn.focus();rn.select()}
+}
+function renameSave(id){const v=$('#rn').value.trim();if(!v){toast('Title can’t be empty.');return}const l=S.lessons.find(x=>x.id===id);l.title=v;S.ren=null;save();drawArc();if(S.cur&&S.cur.id===id)drawOut()}
+$('#alist').onclick=e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a;
+  if(a==='open')openLesson(id);
+  else if(a==='ren'){S.ren=id;S.del=null;drawArc()}
+  else if(a==='rcancel'){S.ren=null;drawArc()}
+  else if(a==='rsave')renameSave(id);
+  else if(a==='del'){if(S.del!==id){S.del=id;drawArc();return}S.lessons=S.lessons.filter(x=>x.id!==id);S.del=null;if(S.cur&&S.cur.id===id){S.cur=null;drawOut()}save();drawArc();toast('Lesson deleted')}
+};
+$('#alist').onkeydown=e=>{if(e.target.id==='rn'){if(e.key==='Enter'){const b=$('[data-a=rsave]');renameSave(b.dataset.id)}if(e.key==='Escape'){S.ren=null;drawArc()}}};
+$('#srch').oninput=e=>{S.q=e.target.value;drawArc()};
+function openArc(){S.del=null;drawArc();$('#arc').classList.add('open');$('#arc').setAttribute('aria-hidden','false');$('#scrim').hidden=false;$('#closeArc').focus()}
+function closeArc(){$('#arc').classList.remove('open');$('#arc').setAttribute('aria-hidden','true');$('#scrim').hidden=true}
+$('#openArc').onclick=openArc;$('#closeArc').onclick=closeArc;$('#scrim').onclick=closeArc;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#arc').classList.contains('open')&&e.target.id!=='rn')closeArc()});
+
+/* ---------- init ---------- */
+$('#saveAll').onclick=()=>{if(!S.lessons.length){toast('Nothing to save yet.');return}saveFile('examprep-lessons-'+ago(0)+'.txt',allText())};
+$('#rst').onclick=()=>{$('#fRst').value='';$('#fRst').click()};
+$('#fRst').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const t=r.result,k=t.lastIndexOf('#EXAMPREP-DATA#');const a=JSON.parse(k>=0?t.slice(k+15):t);if(!Array.isArray(a))throw 0;const ok=a.filter(l=>l&&l.id&&l.title&&l.date&&l.pack&&Array.isArray(l.pack.summary));const ids=new Set(S.lessons.map(l=>l.id));const add=ok.filter(l=>!ids.has(l.id));S.lessons.push(...add);save();drawArc();toast(add.length+' lessons restored')}catch(_){toast('That file is not a valid backup.')}};r.onerror=()=>toast('Could not read the file.');r.readAsText(f)};
+/* ---------- in-app browser guard ---------- */
+(function(){
+  const UA=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(UA),android=/Android/.test(UA);
+  let inApp=/FBAN|FBAV|FB_IAB|Instagram|Telegram|WhatsApp|Snapchat|MicroMessenger|TikTok|musical_ly|BytedanceWebview|KAKAOTALK|Line\/|LinkedInApp|Pinterest|Twitter|GSA\//i.test(UA)
+    ||(android&&/; wv\)/.test(UA))
+    ||(ios&&!/Safari|CriOS|FxiOS|EdgiOS|OPiOS/.test(UA)&&!navigator.standalone);
+  try{if(sessionStorage.getItem('examprep.iab')==='1')inApp=false}catch(e){}
+  if(!inApp)return;
+  const L=location,rest=L.host+L.pathname+L.search+L.hash;
+  $('#iabHow').textContent=ios?'Yoki ekrandagi Safari belgisini yoki ⋯ menyusidagi “Safari’da ochish” tugmasini bosing.':'Yoki yuqoridagi ⋮ menyusidan “Brauzerda ochish” (Open in browser) ni tanlang.';
+  const ch=$('#iabChrome');
+  if(android||ios){
+    ch.hidden=false;
+    ch.dataset.url=android?'intent://'+rest+'#Intent;scheme='+L.protocol.replace(':','')+';package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(L.href)+';end':(L.protocol==='https:'?'googlechromes://':'googlechrome://')+rest;
+    ch.onclick=()=>{L.href=ch.dataset.url};
+  }
+  $('#iabCopy').onclick=()=>copy(L.href);
+  $('#iabGo').onclick=()=>{try{sessionStorage.setItem('examprep.iab','1')}catch(e){}$('#iab').hidden=true};
+  $('#iab').hidden=false;
+  setTimeout(()=>{try{($('#iabChrome').hidden?$('#iabCopy'):$('#iabChrome')).focus()}catch(e){}},50);
+})();
+$('#nojs').hidden=true;
+setMode('text');drawSug();drawRec();drawArc();
+</script>
+</body>
+</html>
