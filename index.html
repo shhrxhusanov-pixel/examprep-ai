@@ -5,8 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ExamPrep AI</title>
 <style>
-:root{--bg:#f3effb;--card:#fff;--ink:#1e1633;--mute:#6b6285;--brand:#6d28d9;--soft:#ede4ff;--line:#ddd3f2;--hi:#ddd0ff}
-:root[data-theme=dark]{--bg:#130e20;--card:#1c1530;--ink:#efe9fb;--mute:#a79cc4;--brand:#a78bfa;--soft:#2a2045;--line:#362b57;--hi:#3b2a6b}
+:root{--bg:#f5f7fa;--card:#fff;--ink:#17202b;--mute:#667385;--line:#dde3ea;--brand:#2563eb;--on:#fff;--soft:color-mix(in srgb,var(--brand) 11%,var(--card));--hi:color-mix(in srgb,var(--brand) 24%,var(--card))}
+:root[data-theme=dark]{--bg:#0f1318;--card:#171c23;--ink:#e9eef5;--mute:#93a0b2;--line:#27303b;--brand:#60a5fa;--on:#0b0f14}
+:root[data-accent=green]{--brand:#0f766e}:root[data-theme=dark][data-accent=green]{--brand:#2dd4bf}
+:root[data-accent=orange]{--brand:#ea580c}:root[data-theme=dark][data-accent=orange]{--brand:#fb923c}
+:root[data-accent=pink]{--brand:#db2777}:root[data-theme=dark][data-accent=pink]{--brand:#f472b6}
+:root[data-accent=purple]{--brand:#6d28d9}:root[data-theme=dark][data-accent=purple]{--brand:#a78bfa}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--card)}
@@ -22,7 +26,7 @@ select.sm{width:auto;padding:8px 10px}
 button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px}
 button:hover{border-color:var(--brand)}
 button.on{border-color:var(--brand);background:var(--soft);font-weight:600}
-button.go{width:100%;background:var(--brand);color:#fff;border:0;padding:15px;font-weight:600;margin-top:18px;font-size:1.05rem}
+button.go{width:100%;background:var(--brand);color:var(--on);border:0;padding:15px;font-weight:600;margin-top:18px;font-size:1.05rem}
 button.go:hover{filter:brightness(1.1)}
 button:disabled{opacity:.6;cursor:wait}
 :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
@@ -37,6 +41,9 @@ button:disabled{opacity:.6;cursor:wait}
 .pop.show{display:flex}.box{background:var(--card);border-radius:16px;padding:20px;max-width:460px;width:100%;max-height:85vh;overflow:auto}
 .item{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
 .item b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+details{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}summary{cursor:pointer;font-weight:600}
+.fc{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:14px;margin:8px 0;cursor:pointer;min-height:56px}.fc.back{background:var(--brand);color:var(--on)}
+code{background:var(--soft);padding:2px 6px;border-radius:6px}
 @media print{header,.card>:not(#out),#acts,.pop{display:none!important}body,.card{background:#fff;color:#000;border:0}}
 </style>
 </head>
@@ -45,6 +52,7 @@ button:disabled{opacity:.6;cursor:wait}
   <h1>ExamPrep <span>AI</span></h1>
   <div class="tools">
     <select id="lang" class="sm" aria-label="Language"><option value="uz">Oʻzbekcha</option><option value="en">English</option><option value="ru">Русский</option><option value="tr">Türkçe</option></select>
+    <select id="accent" class="sm" aria-label="Color"></select>
     <button id="theme" aria-label="Theme">◐</button>
     <button id="savedBtn"><span data-i="saved"></span> <b id="cnt">0</b></button>
   </div>
@@ -87,6 +95,12 @@ button:disabled{opacity:.6;cursor:wait}
    ru:{saved:"Сохранённые уроки",text:"Текст урока",ph:"Вставьте учебный материал сюда…",paste:"Вставить",clear:"Очистить",photos:"Фото",audio:"Аудио",depth:"Глубина",quick:"Быстро",standard:"Стандарт",deep:"Глубоко",go:"Создать и сохранить урок",work:"Готовим урок… это может занять до минуты.",ok:"Урок сохранён.",empty:"Введите текст урока или загрузите фото или аудио.",big:"Аудио слишком большое (до 2 МБ).",net:"Ошибка сети. Попробуйте ещё раз.",copy:"Копировать",download:"Скачать",print:"Печать / PDF",newl:"Новый урок",copiedOk:"Скопировано.",savedTitle:"Сохранённые уроки",close:"Закрыть",delAll:"Удалить все",del:"Удалить",none:"Уроков пока нет.",confirm:"Удалить все уроки?",chars:"символов",newd:"Новый урок",inTitle:"Смените браузер",inText:"Чтобы приложение работало полностью и без ошибок, откройте его в Chrome, Safari или Samsung Internet.",copyLink:"Скопировать ссылку",chrome:"Открыть в Chrome",copied:"Ссылка скопирована. Откройте браузер и вставьте её в адресную строку.",stay:"Всё равно продолжить здесь"},
    tr:{saved:"Kayıtlı dersler",text:"Ders metni",ph:"Çalışma materyalini buraya yapıştırın…",paste:"Yapıştır",clear:"Temizle",photos:"Fotoğraflar",audio:"Ses",depth:"Derinlik",quick:"Hızlı",standard:"Standart",deep:"Derin",go:"Dersi oluştur ve kaydet",work:"Dersiniz hazırlanıyor… bir dakikaya kadar sürebilir.",ok:"Ders kaydedildi.",empty:"Ders metni girin veya fotoğraf/ses yükleyin.",big:"Ses dosyası çok büyük (2 MB altında olmalı).",net:"Ağ hatası. Lütfen tekrar deneyin.",copy:"Kopyala",download:"İndir",print:"Yazdır / PDF",newl:"Yeni ders",copiedOk:"Kopyalandı.",savedTitle:"Kayıtlı dersler",close:"Kapat",delAll:"Hepsini sil",del:"Sil",none:"Henüz ders yok.",confirm:"Tüm dersler silinsin mi?",chars:"karakter",newd:"Yeni ders",inTitle:"Tarayıcıyı değiştirin",inText:"Uygulamanın tam ve hatasız çalışması için Chrome, Safari veya Samsung Internet’te açın.",copyLink:"Bağlantıyı kopyala",chrome:"Chrome’da aç",copied:"Bağlantı kopyalandı. Tarayıcıya geçip adres çubuğuna yapıştırın.",stay:"Yine de burada devam et"}
   };
+var X={
+ uz:{sSummary:"Qisqacha mazmun",sFormulas:"Formulalar",sConcepts:"Asosiy tushunchalar",sQuestions:"Savollar (javobni koʻrish uchun bosing)",sCards:"Kartochkalar (aylantirish uchun bosing)",reading:"Rasm oʻqilmoqda",listening:"Audio matnga aylantirilmoqda…"},
+ en:{sSummary:"Summary",sFormulas:"Formulas",sConcepts:"Key concepts",sQuestions:"Practice questions (tap to see the answer)",sCards:"Flashcards (tap to flip)",reading:"Reading photo",listening:"Transcribing audio…"},
+ ru:{sSummary:"Кратко",sFormulas:"Формулы",sConcepts:"Ключевые понятия",sQuestions:"Вопросы (нажмите, чтобы увидеть ответ)",sCards:"Карточки (нажмите, чтобы перевернуть)",reading:"Чтение фото",listening:"Расшифровка аудио…"},
+ tr:{sSummary:"Özet",sFormulas:"Formüller",sConcepts:"Temel kavramlar",sQuestions:"Sorular (cevap için dokunun)",sCards:"Kartlar (çevirmek için dokunun)",reading:"Fotoğraf okunuyor",listening:"Ses yazıya çevriliyor…"}
+};for(var k in X)Object.assign(T[k],X[k]);
   var L="uz"; try{L=localStorage.getItem("ep_lang")||""}catch(e){}
   if(!T[L]){var n=(navigator.language||"uz").slice(0,2);L=T[n]?n:"uz"}
   function t(k){return T[L][k]||k}
@@ -94,7 +108,7 @@ button:disabled{opacity:.6;cursor:wait}
     document.documentElement.lang=L;$("lang").value=L;
     [].forEach.call(document.querySelectorAll("[data-i]"),function(e){e.textContent=t(e.dataset.i)});
     [].forEach.call(document.querySelectorAll("[data-p]"),function(e){e.placeholder=t(e.dataset.p)});
-    count();refresh();
+    count();refresh();fillAc();
   }
   $("lang").onchange=function(){L=this.value;try{localStorage.setItem("ep_lang",L)}catch(e){}apply()};
 
@@ -103,6 +117,14 @@ button:disabled{opacity:.6;cursor:wait}
   if(!th)th=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";
   document.documentElement.dataset.theme=th;
   $("theme").onclick=function(){th=th==="dark"?"light":"dark";document.documentElement.dataset.theme=th;try{localStorage.setItem("ep_theme",th)}catch(e){}};
+
+  var AC={blue:"🔵",green:"🟢",orange:"🟠",pink:"🩷",purple:"🟣"},ac="blue";
+  var CN={uz:{blue:"Koʻk",green:"Yashil",orange:"Toʻq sariq",pink:"Pushti",purple:"Binafsha"},en:{blue:"Blue",green:"Green",orange:"Orange",pink:"Pink",purple:"Purple"},ru:{blue:"Синий",green:"Зелёный",orange:"Оранжевый",pink:"Розовый",purple:"Фиолетовый"},tr:{blue:"Mavi",green:"Yeşil",orange:"Turuncu",pink:"Pembe",purple:"Mor"}};
+  try{ac=localStorage.getItem("ep_accent")||"blue"}catch(e){}if(!AC[ac])ac="blue";
+  function fillAc(){var s=$("accent");s.innerHTML="";Object.keys(AC).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=AC[k]+" "+CN[L][k];s.appendChild(o)});s.value=ac}
+  function setAc(a){ac=a;document.documentElement.dataset.accent=a;try{localStorage.setItem("ep_accent",a)}catch(e){}}
+  $("accent").onchange=function(){setAc(this.value)};
+  setAc(ac);
 
   // in-app browser
   var ua=navigator.userAgent||"";
@@ -144,45 +166,32 @@ button:disabled{opacity:.6;cursor:wait}
       else if(m=l.match(/^\s*[-*]\s+(.*)/)){if(!ul){h+="<ul>";ul=true}h+="<li>"+m[1]+"</li>"}
       else if(!l.trim()){if(ul){h+="</ul>";ul=false}}
       else{if(ul){h+="</ul>";ul=false}h+="<p>"+l+"</p>"}});return h+(ul?"</ul>":"")}
-  function show(s){last=s;$("out").innerHTML=md(s);$("acts").style.display=s?"flex":"none"}
+  function li(a,f){return"<ul>"+a.map(f).join("")+"</ul>"}
+  function renderPack(p){var h="";
+    if(p.summary&&p.summary.length)h+="<h2>"+t("sSummary")+"</h2>"+li(p.summary,function(x){return"<li>"+esc(x)+"</li>"});
+    if(p.formulas&&p.formulas.length)h+="<h2>"+t("sFormulas")+"</h2>"+li(p.formulas,function(x){return"<li><code>"+esc(x)+"</code></li>"});
+    if(p.concepts&&p.concepts.length)h+="<h2>"+t("sConcepts")+"</h2>"+p.concepts.map(function(c){return"<p><b>"+esc(c.term)+"</b>: "+esc(c.def)+"</p>"}).join("");
+    if(p.questions&&p.questions.length)h+="<h2>"+t("sQuestions")+"</h2>"+p.questions.map(function(c){return"<details><summary>"+esc(c.q)+"</summary><p>"+esc(c.a)+"</p></details>"}).join("");
+    if(p.cards&&p.cards.length)h+="<h2>"+t("sCards")+"</h2>"+p.cards.map(function(c){return"<div class='fc' tabindex='0' role='button'><span>"+esc(c.f)+"</span><span hidden>"+esc(c.b)+"</span></div>"}).join("");
+    return h}
+  function packText(p){var o=[];
+    function sec(k,a){if(a&&a.length)o.push("## "+t(k),a.join("\n"),"")}
+    sec("sSummary",(p.summary||[]).map(function(x){return"- "+x}));sec("sFormulas",p.formulas);
+    sec("sConcepts",(p.concepts||[]).map(function(c){return"- "+c.term+": "+c.def}));
+    sec("sQuestions",(p.questions||[]).map(function(c){return"Q: "+c.q+"\nA: "+c.a}));
+    sec("sCards",(p.cards||[]).map(function(c){return"- "+c.f+" -> "+c.b}));return o.join("\n")}
+  function flip(e){var c=e.target.closest&&e.target.closest(".fc");if(!c)return;if(e.type==="keydown"&&e.key!=="Enter"&&e.key!==" ")return;e.preventDefault();
+    var s=c.children,b=c.classList.toggle("back");s[0].hidden=b;s[1].hidden=!b}
+  $("out").addEventListener("click",flip);$("out").addEventListener("keydown",flip);
+  function show(x){if(!x){last="";$("out").innerHTML="";$("acts").style.display="none";return}
+    if(typeof x==="string"){last=x;$("out").innerHTML=md(x)}else{last=packText(x);$("out").innerHTML=renderPack(x)}$("acts").style.display="flex"}
 
   // saved lessons
   function load(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}}
   function store(a){try{localStorage.setItem(KEY,JSON.stringify(a.slice(0,50)))}catch(e){}}
   function refresh(){var a=load();$("cnt").textContent=a.length;$("list").innerHTML=a.length?"":"<p class='meta'>"+t("none")+"</p>";$("delAll").style.display=a.length?"":"none";
     a.forEach(function(it,i){var d=document.createElement("div");d.className="item";var b=document.createElement("b");b.textContent=it.title;
-      b.onclick=function(){show(it.text);$("saved").classList.remove("show");$("out").scrollIntoView()};
+      b.onclick=function(){show(it.pack||it.text);$("saved").classList.remove("show");$("out").scrollIntoView()};
       var x=document.createElement("button");x.textContent=t("del");x.onclick=function(){var z=load();z.splice(i,1);store(z);refresh()};
       d.appendChild(b);d.appendChild(x);$("list").appendChild(d)})}
-  $("savedBtn").onclick=function(){refresh();$("saved").classList.add("show")};
-  $("closeSaved").onclick=function(){$("saved").classList.remove("show")};
-  $("delAll").onclick=function(){if(confirm(t("confirm"))){store([]);refresh()}};
-
-  // result actions
-  function say(m,e){$("status").textContent=m;$("status").className=e?"err":""}
-  $("cp").onclick=function(){copyText(last,function(){say(t("copiedOk"))})};
-  $("dl").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([last],{type:"text/markdown"}));a.download="lesson.md";a.click()};
-  $("pr").onclick=function(){window.print()};
-  $("nw").onclick=function(){show("");say("");$("text").value="";imgs=[];aud=null;chips();count();window.scrollTo(0,0)};
-
-  // generate
-  async function run(){
-    var text=$("text").value.trim();
-    if(!text&&!imgs.length&&!aud){say(t("empty"),1);return}
-    $("go").disabled=true;say(t("work"));show("");
-    try{
-      var fl=[];for(var i=0;i<imgs.length;i++)fl.push(await shrink(imgs[i]));
-      if(aud){if(aud.size>2400000)throw new Error(t("big"));fl.push({mime:aud.type||"audio/mpeg",data:await b64(aud)})}
-      var r=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:text,files:fl,lang:L,depth:depth})});
-      var d=await r.json().catch(function(){return{}});
-      if(!r.ok)throw new Error(d.error||t("net"));
-      show(d.text);var a=load();a.unshift({title:(text.slice(0,40)||t("newd"))+" · "+new Date().toLocaleDateString(L),text:d.text});store(a);refresh();say(t("ok"));
-    }catch(e){say(e.message||t("net"),1)}
-    $("go").disabled=false}
-  $("go").onclick=run;
-  $("text").onkeydown=function(e){if((e.ctrlKey||e.metaKey)&&e.key==="Enter")run()};
-  apply();
-})();
-</script>
-</body>
-</html>
+  $("savedBtn").onclick=function(){refresh();$("saved").classList.
