@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ExamPrep AI</title>
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ExamPrep">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#17202b;--mute:#667385;--line:#dde3ea;--brand:#2563eb;--on:#fff;--soft:color-mix(in srgb,var(--brand) 11%,var(--card));--hi:color-mix(in srgb,var(--brand) 24%,var(--card))}
+:root[data-theme=dark]{--bg:#0f1318;--card:#171c23;--ink:#e9eef5;--mute:#93a0b2;--line:#27303b;--brand:#60a5fa;--on:#0b0f14}
+:root[data-accent=green]{--brand:#0f766e}:root[data-theme=dark][data-accent=green]{--brand:#2dd4bf}
+:root[data-accent=orange]{--brand:#ea580c}:root[data-theme=dark][data-accent=orange]{--brand:#fb923c}
+:root[data-accent=pink]{--brand:#db2777}:root[data-theme=dark][data-accent=pink]{--brand:#f472b6}
+:root[data-accent=purple]{--brand:#6d28d9}:root[data-theme=dark][data-accent=purple]{--brand:#a78bfa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding-top:calc(12px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+h1{margin:0;font-size:1.35rem}h1 span{background:var(--hi);padding:0 4px;border-radius:4px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+main{max-width:780px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+label,.lbl{display:block;font-weight:600;margin:14px 0 6px}
+textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:160px;resize:vertical}
+select.sm{width:auto;padding:8px 10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}.row>*{flex:1 1 150px}
+button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px}
+button:hover{border-color:var(--brand)}
+button.on{border-color:var(--brand);background:var(--soft);font-weight:600}
+button.go{width:100%;background:var(--brand);color:var(--on);border:0;padding:15px;font-weight:600;margin-top:18px;font-size:1.05rem}
+button.go:hover{filter:brightness(1.1)}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:.85rem;margin-top:4px;gap:8px;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{background:var(--soft);border-radius:20px;padding:3px 10px;font-size:.85rem;display:flex;gap:6px;align-items:center}
+.chip i{cursor:pointer;font-style:normal;color:var(--brand)}
+#status{margin-top:12px;color:var(--mute)}#status.err{color:#d13b52}
+#out{margin-top:16px}#out h2{font-size:1.15rem;margin:18px 0 6px;color:var(--brand)}#out li{margin:4px 0}
+#acts{display:none;gap:8px;flex-wrap:wrap;margin-top:16px}
+.pop{position:fixed;inset:0;background:rgba(10,5,25,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.pop.show{display:flex}.box{background:var(--card);border-radius:16px;padding:20px;max-width:460px;width:100%;max-height:85vh;overflow:auto}
+.item{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.item b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+#status.load::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;border:2px solid var(--line);border-top-color:var(--brand);border-radius:50%;vertical-align:-2px;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+button.go[aria-busy=true]{opacity:.75;cursor:wait}
+#status{white-space:pre-line}
+.bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:6%;background:var(--brand);border-radius:8px;transition:width .6s;animation:pl 1.1s ease-in-out infinite alternate}
+@keyframes pl{from{opacity:.5}to{opacity:1}}
+.in{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}
+@supports not (background:color-mix(in srgb,red 50%,blue)){:root{--soft:#eaf1ff;--hi:#cfe0ff}:root[data-theme=dark]{--soft:#1e2a44;--hi:#2c3f6b}}
+.meta.err{color:#d13b52}
+#suMsg.load::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;border:2px solid var(--line);border-top-color:var(--brand);border-radius:50%;vertical-align:-2px;animation:sp .8s linear infinite}
+details{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}summary{cursor:pointer;font-weight:600}
+.fc{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:14px;margin:8px 0;cursor:pointer;min-height:56px}.fc.back{background:var(--brand);color:var(--on)}
+code{background:var(--soft);padding:2px 6px;border-radius:6px}
+@media print{header,.card>:not(#out),#acts,.pop{display:none!important}body,.card{background:#fff;color:#000;border:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>ExamPrep <span>AI</span></h1>
+  <div class="tools">
+    <select id="lang" class="sm" aria-label="Language"><option value="uz">Oʻzbekcha</option><option value="en">English</option><option value="ru">Русский</option><option value="tr">Türkçe</option></select>
+    <select id="accent" class="sm" aria-label="Color"><option value="blue">🔵 Koʻk</option><option value="green">🟢 Yashil</option><option value="orange">🟠 Toʻq sariq</option><option value="pink">🩷 Pushti</option><option value="purple">🟣 Binafsha</option></select>
+    <button id="install" data-i="inst" style="display:none">Ilovani oʻrnatish</button>
+    <button id="theme" aria-label="Theme">◐</button>
+    <button id="savedBtn"><span data-i="saved">Saqlangan darslar</span> <b id="cnt">0</b></button>
+  </div>
+</header>
+<main><div class="card">
+  <label for="text" data-i="text">Dars matni</label>
+  <textarea id="text" data-p="ph" placeholder="Mavzu matnini shu yerga joylang…"></textarea>
+  <div class="meta"><span id="count"></span><span><button id="sample" data-i="sample">Namuna matn</button> <button id="paste" data-i="paste">Joylash</button> <button id="clear" data-i="clear">Tozalash</button></span></div>
+  <div class="row">
+    <div><div class="lbl" data-i="photos">Rasmlar</div><input id="img" type="file" accept="image/*" multiple></div>
+    <div><div class="lbl" data-i="audio">Audio</div><input id="aud" type="file" accept="audio/*"></div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="lbl" data-i="depth">Chuqurlik</div>
+  <div class="row" id="depth"><button data-d="quick" data-i="quick">Tez</button><button data-d="standard" data-i="standard">Oʻrtacha</button><button data-d="deep" data-i="deep">Chuqur</button></div>
+  <details id="set" style="margin-top:16px"><summary data-i="setTitle">Sozlamalar (API kalit)</summary>
+    <label for="email" data-i="emailLabel">Elektron pochta (email)</label><input id="email" class="in" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com">
+    <label for="key" data-i="keyLabel">Gemini API kaliti</label>
+    <div class="row"><input id="key" class="in" type="password" autocomplete="off" spellcheck="false"><button id="showKey" data-i="suShow">Koʻrsatish</button></div>
+    <label for="model" data-i="modelLabel">Birlamchi model</label><input id="model" class="in" type="text" value="gemini-4-hydrogen" autocomplete="off" spellcheck="false">
+    <p class="meta" data-i="keyHint">Email va kalit faqat shu telefonda saqlanadi. Kalit faqat Google’ga yuboriladi. Model band boʻlsa yoki limiti tugasa, sayt avtomatik boshqa modelga oʻtadi.</p>
+    <div class="row"><button id="saveKey" data-i="saveKey">Saqlash</button><button id="delKey" data-i="delKey">Kalitni oʻchirish</button></div></details>
+
+  <button class="go" id="go" data-i="go">Yaratish va saqlash</button>
+  <div id="prog" hidden><div class="bar"><i id="bar"></i></div></div>
+  <div id="status" role="status" aria-live="polite"></div>
+  <div id="out"></div>
+  <div id="acts"><button id="cp" data-i="copy">Nusxalash</button><button id="dl" data-i="download">Yuklab olish</button><button id="pr" data-i="print">Chop etish / PDF</button><button id="nw" data-i="newl">Yangi dars</button></div>
+</div><p class="meta" style="justify-content:center;margin-top:14px">v15 · app</p></main>
+
+<div class="pop" id="saved"><div class="box">
+  <div class="item"><b style="cursor:default" data-i="savedTitle">Saqlangan darslar</b><button id="closeSaved" data-i="close">Yopish</button></div>
+  <div id="list"></div><button id="delAll" data-i="delAll" style="margin-top:12px">Hammasini oʻchirish</button>
+</div></div>
+
+<div class="pop" id="setup"><div class="box">
+  <h2 style="margin-top:0" data-i="suTitle">ExamPrep AI ga xush kelibsiz</h2>
+  <p data-i="suText">Boshlash uchun elektron pochtangiz va oʻzingizning Gemini API kalitingizni kiriting. Kalit bepul olinadi.</p>
+  <label for="suEmail" data-i="emailLabel">Elektron pochta (email)</label>
+  <input id="suEmail" class="in" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com">
+  <label for="suKey" data-i="keyLabel">Gemini API kaliti</label>
+  <div class="row"><input id="suKey" class="in" type="password" autocomplete="off" spellcheck="false"><button id="suShow" data-i="suShow">Koʻrsatish</button></div>
+  <p class="meta"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" data-i="suGet">Bepul kalit olish (aistudio.google.com)</a></p>
+  <p class="meta" data-i="suPriv">Email va kalit faqat shu telefonda saqlanadi. Kalit faqat Google’ga yuboriladi.</p>
+  <p id="suMsg" class="meta" role="status"></p>
+  <button class="go" id="suSave" data-i="suSave" style="margin-top:6px">Saqlash va boshlash</button>
+  <div style="text-align:center;margin-top:10px"><button id="suSkip" data-i="suSkip" style="border:0;background:none;color:var(--mute);text-decoration:underline">Keyinroq (zaxira server)</button></div>
+</div></div>
+
+<div class="pop" id="inapp"><div class="box">
+  <h2 style="margin-top:0" data-i="inTitle">Brauzerni almashtiring</h2><p data-i="inText">Ilova toʻliq va xatosiz ishlashi uchun uni Chrome, Safari yoki Samsung Internet brauzerida oching.</p>
+  <div class="row"><button id="copyLink" data-i="copyLink">Linkni nusxalash</button><button id="chrome" data-i="chrome" style="display:none">Chrome’da ochish</button></div>
+  <p class="meta" id="iosHint" data-i="inIos" hidden>iPhone’da: ekranning yuqori yoki pastki qismidagi ⋯ yoki ulashish tugmasini bosib, «Safari’da ochish» ni tanlang. Yoki linkni nusxalab, Safari manzil satriga joylang.</p>
+  <p class="meta" id="copied"></p>
+  <button id="stay" data-i="stay" style="border:0;background:none;color:var(--mute);text-decoration:underline">Baribir shu yerda davom etish</button>
+</div></div>
+
+<script>
+(function(){
+  window.__epShow=function(m){var b=document.getElementById("epbanner");if(!b){b=document.createElement("div");b.id="epbanner";
+    b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99;background:#b3261e;color:#fff;padding:10px 14px;font:14px/1.4 system-ui,sans-serif";
+    (document.body||document.documentElement).appendChild(b)}b.textContent=m};
+  window.addEventListener("error",function(e){window.__epShow("JS xato / error: "+e.message+" (qator/line "+e.lineno+")")});
+})();
+</script>
+<script>
+(function(){
+  var parts=["app-part1.js","app-part2.js","app-part3.js"];
+  Promise.all(parts.map(function(p){
+    return fetch(p+"?v=15").then(function(r){if(!r.ok)throw new Error(p+" ("+r.status+")");return r.text()});
+  })).then(function(a){(0,eval)(a.join(""))})
+  .catch(function(e){window.__epShow("Fayl yuklanmadi / could not load: "+e.message)});
+})();
+</script>
+<script>setTimeout(function(){if(!window.__epReady)window.__epShow("Dastur ishga tushmadi. index.html toʻliq yuklanmagan boʻlishi mumkin, faylni qayta yuklang. / The app script did not start.")},8000)</script>
+</body>
+</html>
